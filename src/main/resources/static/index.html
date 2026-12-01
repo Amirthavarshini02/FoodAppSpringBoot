@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuickBite - Food Ordering App</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="/css/style.css" rel="stylesheet">
+</head>
+<body>
+
+<!-- Clean App Header -->
+<header class="app-header sticky-top">
+    <div class="container py-3 d-flex align-items-center justify-content-between gap-3">
+        <div class="d-flex align-items-center gap-3">
+            <button class="btn icon-btn" type="button" data-bs-toggle="offcanvas" data-bs-target="#sideDrawer" aria-label="Open menu">
+                <i class="bi bi-list fs-4"></i>
+            </button>
+            <a href="#" class="brand-title text-decoration-none" onclick="showSection('menu'); return false;">
+                QuickBite
+            </a>
+        </div>
+
+        <!-- Desktop Navigation Links -->
+        <div class="d-none d-md-flex align-items-center gap-2">
+            <button class="nav-pill-btn active" id="nav-menu-btn" onclick="showSection('menu')">Menu</button>
+            <button class="nav-pill-btn d-none" id="nav-orders-btn" onclick="showSection('orders')">My Orders</button>
+            <button class="nav-pill-btn d-none" id="nav-admin-btn" onclick="showSection('admin')">Admin Panel</button>
+        </div>
+
+        <!-- Right: Account Avatar / Login -->
+        <div class="d-flex align-items-center gap-2">
+            <span id="user-badge" class="user-role-chip d-none"></span>
+            <button id="login-open-btn" class="btn btn-warm-primary btn-sm rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#authModal">
+                Login
+            </button>
+            <button id="avatar-btn" class="avatar-circle d-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#sideDrawer" title="Account">
+                <i class="bi bi-person-fill"></i>
+            </button>
+        </div>
+    </div>
+</header>
+
+<!-- Offcanvas Side Drawer (matches top-left hamburger menu) -->
+<div class="offcanvas offcanvas-start cream-drawer" tabindex="-1" id="sideDrawer">
+    <div class="offcanvas-header border-bottom border-warning-subtle">
+        <h5 class="offcanvas-title fw-bold">QuickBite Menu</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+    </div>
+    <div class="offcanvas-body d-flex flex-column justify-content-between">
+        <div>
+            <div id="drawer-user-card" class="p-3 rounded-4 bg-white shadow-sm mb-3 d-none">
+                <div class="fw-bold" id="drawer-user-name">User</div>
+                <div class="small text-muted" id="drawer-user-email"></div>
+                <span class="badge bg-warning-subtle text-dark mt-1" id="drawer-user-role"></span>
+            </div>
+            <div class="list-group list-group-flush gap-1">
+                <button class="list-group-item list-group-item-action rounded-3 border-0" data-bs-dismiss="offcanvas" onclick="showSection('menu')">
+                    <i class="bi bi-grid me-2"></i> Browse Menu
+                </button>
+                <button class="list-group-item list-group-item-action rounded-3 border-0 d-none" id="drawer-orders-btn" data-bs-dismiss="offcanvas" onclick="showSection('orders')">
+                    <i class="bi bi-receipt me-2"></i> My Orders
+                </button>
+                <button class="list-group-item list-group-item-action rounded-3 border-0 d-none" id="drawer-admin-btn" data-bs-dismiss="offcanvas" onclick="showSection('admin')">
+                    <i class="bi bi-shield-lock me-2"></i> Admin Panel
+                </button>
+            </div>
+        </div>
+        <div>
+            <button id="drawer-login-btn" class="btn btn-warm-primary w-100 rounded-pill" data-bs-dismiss="offcanvas" data-bs-toggle="modal" data-bs-target="#authModal">
+                Login / Register
+            </button>
+            <button id="logout-btn" class="btn btn-outline-danger w-100 rounded-pill d-none" data-bs-dismiss="offcanvas" onclick="logout()">
+                <i class="bi bi-box-arrow-right me-1"></i> Logout
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Alert Banner -->
+<div class="container mt-2">
+    <div id="alert-box" class="alert d-none alert-dismissible fade show rounded-4 shadow-sm" role="alert">
+        <span id="alert-message"></span>
+        <button type="button" class="btn-close" onclick="hideAlert()"></button>
+    </div>
+</div>
+
+<!-- Main Container -->
+<main class="container pb-5 pt-2">
+
+    <!-- MENU & CART SECTION -->
+    <section id="menu-section">
+        <div class="row g-4">
+            <!-- Left Content (Search, Featured Banner, Categories, Dishes) -->
+            <div class="col-lg-8">
+
+                <!-- Warm Beige Search Bar -->
+                <div class="search-bar-wrap mb-4">
+                    <input type="text" id="search-input" class="search-input" placeholder="Search dishes, pizzas, burgers..." oninput="handleSearch(this.value)">
+                    <i class="bi bi-search search-icon"></i>
+                </div>
+
+                <!-- Featured Hero Banner Row -->
+                <div class="featured-row mb-4" id="featured-row">
+                    <!-- Populated dynamically by app.js -->
+                </div>
+
+                <!-- Food Categories Section -->
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="section-heading mb-0">Food Categories</h2>
+                    <button class="see-all-btn" onclick="filterCategory('')">See All</button>
+                </div>
+                <div class="category-strip mb-4" id="category-filters">
+                    <!-- Populated dynamically by app.js -->
+                </div>
+
+                <!-- Popular / Filtered Dishes Section -->
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="section-heading mb-0" id="menu-section-title">Popular Dishes</h2>
+                    <span class="text-muted small" id="menu-count-label"></span>
+                </div>
+                <div class="row g-3" id="food-list">
+                    <!-- Populated dynamically by app.js -->
+                </div>
+            </div>
+
+            <!-- Right: Sticky Order Cart -->
+            <div class="col-lg-4">
+                <div class="cart-card sticky-top" style="top: 5.2rem;">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h3 class="h5 fw-bold mb-0">Your Cart</h3>
+                        <span class="cart-pill-badge" id="cart-count">0 items</span>
+                    </div>
+                    <div id="cart-items" class="mb-3">
+                        <p class="text-muted small mb-0">Your cart is empty. Tap + Add on any dish.</p>
+                    </div>
+                    <hr class="border-secondary-subtle">
+                    <div class="d-flex justify-content-between align-items-center fw-bold fs-5 mb-3">
+                        <span>Total</span>
+                        <span class="text-warm-price" id="cart-total">&#8377;0</span>
+                    </div>
+                    <button class="btn btn-warm-primary w-100 rounded-pill py-2 fw-semibold" id="place-order-btn" onclick="placeOrder()" disabled>
+                        Place Order
+                    </button>
+                    <div id="login-hint" class="text-muted small mt-2 text-center">
+                        Please <a href="#" class="text-warm-link fw-semibold" data-bs-toggle="modal" data-bs-target="#authModal">log in</a> to place an order.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- MY ORDERS SECTION -->
+    <section id="orders-section" class="d-none">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="section-heading mb-0">My Order History</h2>
+            <button class="btn btn-outline-secondary btn-sm rounded-pill px-3" onclick="loadMyOrders()">
+                <i class="bi bi-arrow-clockwise me-1"></i> Refresh
+            </button>
+        </div>
+        <div id="my-orders-list" class="row g-3">
+            <!-- Populated dynamically by app.js -->
+        </div>
+    </section>
+
+    <!-- ADMIN PANEL SECTION -->
+    <section id="admin-section" class="d-none">
+        <div class="row g-4">
+            <!-- Add / Edit Food Form -->
+            <div class="col-lg-5">
+                <div class="app-surface-card p-3 p-md-4">
+                    <h3 class="h5 fw-bold mb-3" id="food-form-title">Add New Food Item</h3>
+                    <form id="food-form" onsubmit="saveFoodItem(event)">
+                        <input type="hidden" id="food-id">
+                        <div class="mb-2">
+                            <label class="form-label small fw-semibold">Dish Name</label>
+                            <input type="text" id="food-name" class="form-control rounded-3" required>
+                        </div>
+                        <div class="row g-2 mb-2">
+                            <div class="col-6">
+                                <label class="form-label small fw-semibold">Category</label>
+                                <input type="text" id="food-category" class="form-control rounded-3" placeholder="Pizza, Burgers..." required>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small fw-semibold">Price (&#8377;)</label>
+                                <input type="number" id="food-price" step="0.01" min="1" class="form-control rounded-3" required>
+                            </div>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small fw-semibold">Image URL (optional)</label>
+                            <input type="text" id="food-image-url" class="form-control rounded-3" placeholder="/images/margherita-pizza.jpg">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Description</label>
+                            <textarea id="food-description" rows="2" class="form-control rounded-3"></textarea>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-warm-primary rounded-pill flex-grow-1 fw-semibold">Save Food Item</button>
+                            <button type="button" class="btn btn-outline-secondary rounded-pill d-none" id="cancel-edit-btn" onclick="resetFoodForm()">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Menu Items Table -->
+            <div class="col-lg-7">
+                <div class="app-surface-card overflow-hidden">
+                    <div class="p-3 border-bottom fw-bold">Manage Menu Items</div>
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0 align-middle">
+                            <thead class="table-light">
+                            <tr>
+                                <th>Dish</th>
+                                <th>Category</th>
+                                <th>Price</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                            </thead>
+                            <tbody id="admin-food-table"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- All Customer Orders -->
+            <div class="col-12">
+                <div class="app-surface-card overflow-hidden">
+                    <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
+                        <span class="fw-bold">All Customer Orders</span>
+                        <button class="btn btn-outline-secondary btn-sm rounded-pill px-3" onclick="loadAllOrders()">Refresh</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0 align-middle">
+                            <thead class="table-light">
+                            <tr>
+                                <th>Order #</th>
+                                <th>Customer</th>
+                                <th>Items</th>
+                                <th>Total</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                                <th>Update Status</th>
+                            </tr>
+                            </thead>
+                            <tbody id="admin-orders-table"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<!-- Login / Register Modal -->
+<div class="modal fade" id="authModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold">Welcome to QuickBite</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body pt-2">
+                <ul class="nav nav-pills nav-fill bg-light rounded-pill p-1 mb-3" role="tablist">
+                    <li class="nav-item">
+                        <button class="nav-link active rounded-pill" data-bs-toggle="tab" data-bs-target="#login-tab" type="button">Login</button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link rounded-pill" data-bs-toggle="tab" data-bs-target="#register-tab" type="button">Register</button>
+                    </li>
+                </ul>
+
+                <div class="tab-content">
+                    <!-- Login Form -->
+                    <div class="tab-pane fade show active" id="login-tab">
+                        <form onsubmit="handleLogin(event)">
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Email</label>
+                                <input type="email" id="login-email" class="form-control rounded-3" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Password</label>
+                                <input type="password" id="login-password" class="form-control rounded-3" required>
+                            </div>
+                            <button type="submit" class="btn btn-warm-primary w-100 rounded-pill py-2 fw-semibold">Login</button>
+                        </form>
+                        <div class="mt-3 p-3 rounded-3 small demo-box">
+                            <div class="fw-semibold mb-1">Demo Accounts:</div>
+                            <div><strong>Customer:</strong> user@foodapp.com / user123</div>
+                            <div><strong>Admin:</strong> admin@foodapp.com / admin123</div>
+                        </div>
+                    </div>
+
+                    <!-- Register Form -->
+                    <div class="tab-pane fade" id="register-tab">
+                        <form onsubmit="handleRegister(event)">
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Full Name</label>
+                                <input type="text" id="register-name" class="form-control rounded-3" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Email</label>
+                                <input type="email" id="register-email" class="form-control rounded-3" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Password (min 6 chars)</label>
+                                <input type="password" id="register-password" minlength="6" class="form-control rounded-3" required>
+                            </div>
+                            <button type="submit" class="btn btn-warm-primary w-100 rounded-pill py-2 fw-semibold">Create Account</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/js/app.js"></script>
+</body>
+</html>
